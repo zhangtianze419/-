@@ -1,0 +1,391 @@
+{\rtf1\ansi\ansicpg936\cocoartf2867
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="zh-CN">\
+<head>\
+    <meta charset="UTF-8">\
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">\
+    <title>\uc0\u26657 \u22253 \u29983 \u27963 \u21161 \u25163  - \u22686 \u24378 \u39564 \u35777 \u29256 </title>\
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\
+    <style>\
+        :root \{ --primary: #4f46e5; --secondary: #10b981; --bg: #f3f4f6; --text: #1f2937; --danger: #ef4444; \}\
+        * \{ margin: 0; padding: 0; box-sizing: border-box; font-family: 'PingFang SC', sans-serif; \}\
+        body \{ background: var(--bg); color: var(--text); padding-bottom: 50px; \}\
+        \
+        header \{ background: #fff; padding: 1rem 3%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 1000; flex-wrap: wrap; gap: 10px; \}\
+        .nav-group \{ display: flex; align-items: center; gap: 15px; \}\
+        .search-box \{ position: relative; flex-grow: 1; max-width: 300px; \}\
+        .search-box input \{ width: 100%; padding: 8px 35px 8px 15px; border-radius: 20px; border: 1px solid #ddd; outline: none; font-size: 0.9rem; \}\
+        .search-icon \{ position: absolute; right: 12px; top: 8px; color: #999; \}\
+        \
+        nav \{ display: flex; gap: 5px; \}\
+        .nav-link \{ padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; color: #666; transition: 0.3s; font-size: 0.9rem; \}\
+        .nav-link.active \{ background: var(--primary); color: white; \}\
+        \
+        main \{ max-width: 1200px; margin: 20px auto; padding: 0 15px; \}\
+        .section-header \{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; \}\
+        .btn-main \{ background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; \}\
+        \
+        .content-section \{ display: none; \}\
+        .content-section.active \{ display: block; \}\
+        \
+        .data-grid \{ display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; \}\
+        .card \{ background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); cursor: pointer; transition: transform 0.2s; position: relative; \}\
+        .card:hover \{ transform: translateY(-3px); \}\
+        .card-img \{ width: 100%; height: 180px; object-fit: cover; background: #eee; display: block; \}\
+        .card-body \{ padding: 12px; \}\
+        .price \{ color: var(--danger); font-size: 1.1rem; font-weight: 800; \}\
+\
+        .modal \{ display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px); \}\
+        .modal.open \{ display: flex; \}\
+        .modal-content \{ background: white; width: 95%; max-width: 500px; padding: 25px; border-radius: 16px; max-height: 85vh; overflow-y: auto; position: relative; \}\
+        .close-btn \{ position: absolute; top: 15px; right: 15px; font-size: 24px; cursor: pointer; color: #999; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; background: #f0f0f0; border-radius: 50%; z-index: 10; \}\
+\
+        .detail-gallery \{ display: flex; overflow-x: auto; gap: 10px; margin: 15px 0; padding-bottom: 10px; \}\
+        .detail-gallery img \{ width: 120px; height: 120px; object-fit: cover; border-radius: 8px; cursor: zoom-in; flex-shrink: 0; background: #f9f9f9; \}\
+        \
+        #imgViewer \{ display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 3000; justify-content: center; align-items: center; \}\
+        #imgViewer img \{ max-width: 95%; max-height: 95%; object-fit: contain; \}\
+\
+        .del-btn \{ background: #fee2e2; color: var(--danger); border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; margin-top: 20px; width: 100%; font-weight: bold; \}\
+        \
+        input, textarea \{ width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; outline: none; font-size: 1rem; \}\
+        label \{ font-size: 0.85rem; color: #666; font-weight: bold; \}\
+\
+        .preview-grid \{ display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; \}\
+        .preview-item \{ position: relative; width: 60px; height: 60px; \}\
+        .preview-item img \{ width: 100%; height: 100%; object-fit: cover; border-radius: 4px; \}\
+        .tip-box \{ font-size: 11px; color: #f59e0b; background: #fffbeb; padding: 8px; border-radius: 6px; margin-top: 5px; border: 1px solid #fef3c7; \}\
+\
+        .admin-entry \{ margin-top: 30px; padding-top: 20px; border-top: 1px dashed #eee; \}\
+        .admin-entry p \{ font-size: 12px; color: #bbb; cursor: pointer; \}\
+        #adminBox \{ display: none; margin-top: 10px; \}\
+        .ip-tip \{ font-size: 12px; padding: 10px; border-radius: 6px; margin-bottom: 15px; \}\
+        .ip-success \{ background: #f0fdf4; color: #166534; \}\
+        .ip-fail \{ background: #fff1f0; color: #cf1322; border: 1px solid #ffa39e; \}\
+    </style>\
+</head>\
+<body>\
+\
+    <header>\
+        <div class="nav-group">\
+            <div class="logo" onclick="location.reload()" style="cursor:pointer; font-weight:bold; font-size:1.2rem;">\uc0\u55356 \u57323  \u26657 \u22253 \u21161 \u25163 </div>\
+            <nav>\
+                <div class="nav-link active" id="nav-market" onclick="switchSection('market')">\uc0\u20108 \u25163 </div>\
+                <div class="nav-link" id="nav-carpool" onclick="switchSection('carpool')">\uc0\u25340 \u36710 </div>\
+                <div class="nav-link" id="nav-jobs" onclick="switchSection('jobs')">\uc0\u20860 \u32844 </div>\
+            </nav>\
+        </div>\
+        \
+        <div class="search-box">\
+            <input type="text" id="searchInput" placeholder="\uc0\u25628 \u32034 \u20851 \u38190 \u35789 ..." oninput="handleSearch()">\
+            <span class="search-icon">\uc0\u55357 \u56589 </span>\
+        </div>\
+        \
+        <button id="loginBtn" onclick="openAuthModal()" style="border:none; background:#eee; padding:8px 15px; border-radius:20px; font-size:12px; cursor:pointer; font-weight:bold;">\uc0\u24314 \u31435 \u20113 \u36830 \u25509 </button>\
+    </header>\
+\
+    <main>\
+        <section id="marketSection" class="content-section active">\
+            <div class="section-header"><h3>\uc0\u20108 \u25163 \u38598 \u24066 </h3><button class="btn-main" onclick="openModal('pubMarket')">+ \u21457 \u24067 \u21830 \u21697 </button></div>\
+            <div class="data-grid" id="marketList"></div>\
+        </section>\
+\
+        <section id="carpoolSection" class="content-section">\
+            <div class="section-header"><h3>\uc0\u25340 \u36710 \u35745 \u21010 </h3><button class="btn-main" onclick="openModal('pubCarpool')">+ \u21457 \u24067 \u34892 \u31243 </button></div>\
+            <div class="data-grid" id="carpoolList"></div>\
+        </section>\
+\
+        <section id="jobsSection" class="content-section">\
+            <div class="section-header"><h3>\uc0\u20860 \u32844 \u25307 \u32856 </h3><button class="btn-main" onclick="openModal('pubJob')">+ \u21457 \u24067 \u23703 \u20301 </button></div>\
+            <div class="data-grid" id="jobsList"></div>\
+        </section>\
+    </main>\
+\
+    <div id="imgViewer" onclick="this.style.display='none'">\
+        <img id="viewedImg" src="">\
+    </div>\
+\
+    <div id="authModal" class="modal">\
+        <div class="modal-content" style="text-align:center;">\
+            <div class="close-btn" onclick="closeModal()">\'d7</div>\
+            <h3 style="margin-bottom: 10px;">\uc0\u36523 \u20221 \u39564 \u35777 </h3>\
+            <div id="ipStatus" class="ip-tip">\uc0\u27491 \u22312 \u26816 \u27979 \u25509 \u20837 \u29615 \u22659 ...</div>\
+            <div id="loginFormArea">\
+                <p style="font-size: 12px; color: #666; margin-bottom: 20px;">\uc0\u39318 \u27425 \u30331 \u24405 \u21518 \u65292 \u19977 \u20010 \u26376 \u20869 \u20813 \u37325 \u22797 \u39564 \u35777 </p>\
+                <div id="emailBox">\
+                    <input type="email" id="emailInput" placeholder="\uc0\u36755 \u20837 \u37038 \u31665 \u33719 \u21462 \u39564 \u35777 \u30721 " style="text-align:center;">\
+                    <button class="btn-main" id="sendEmailBtn" onclick="handleEmailLogin()" style="width:100%; margin-top:15px;">\uc0\u21457 \u36865 \u39564 \u35777 \u30721 </button>\
+                </div>\
+                <div id="verifyArea" style="display: none; margin-top: 15px; background: #f9fafb; padding: 15px; border-radius: 8px;">\
+                    <label style="display: block; text-align: left; margin-bottom: 5px;">\uc0\u35831 \u36755 \u20837 \u37038 \u31665 \u25910 \u21040 \u30340 \u39564 \u35777 \u30721 \u65306 </label>\
+                    <input type="text" id="codeInput" placeholder="\uc0\u36755 \u20837 \u25968 \u23383 " style="text-align:center; letter-spacing: 5px; font-size: 1.2rem; font-weight: bold;">\
+                    <button class="btn-main" onclick="handleVerifyCode()" style="width:100%; margin-top:10px; background: var(--secondary);">\uc0\u30830 \u35748 \u24182 \u22312 \u26412 \u39029 \u30331 \u24405 </button>\
+                </div>\
+                <p id="ipNotice" style="font-size: 11px; color: #999; margin-top: 15px;">\uc0\u25552 \u31034 \u65306 \u35831 \u19981 \u35201 \u20851 \u38381 \u27492 \u39029 \u38754 \u65292 \u26597 \u30475 \u39564 \u35777 \u30721 \u21518 \u36820 \u22238 \u36825 \u37324 \u36755 \u20837 \u12290 </p>\
+            </div>\
+            <div id="userInfoArea" style="display: none;">\
+                <p style="margin-bottom: 20px; font-size: 14px;">\uc0\u24403 \u21069 \u30331 \u24405 \u36134 \u21495 \u65306 <br><strong id="displayUserEmail" style="color: var(--primary); font-size: 16px;"></strong></p>\
+                <button class="del-btn" onclick="handleLogout()" style="margin-top: 0;">\uc0\u36864 \u20986 \u30331 \u24405 </button>\
+            </div>\
+            <div class="admin-entry">\
+                <p onclick="document.getElementById('adminBox').style.display='block'">\uc0\u8857  \u31649 \u29702 \u21592 \u35843 \u35797 \u20837 \u21475 </p>\
+                <div id="adminBox">\
+                    <input type="password" id="adminPwd" maxlength="6" placeholder="\uc0\u36755 \u20837 6\u20301 \u35843 \u35797 \u30721 " style="text-align:center; font-size:14px; padding:8px;">\
+                    <button onclick="adminLogin()" style="background:#666; color:white; border:none; padding:8px 15px; border-radius:5px; width:100%; cursor:pointer;">\uc0\u39564 \u35777 \u24182 \u30452 \u25509 \u30331 \u24405 </button>\
+                </div>\
+            </div>\
+        </div>\
+    </div>\
+\
+    <div id="detailModal" class="modal">\
+        <div class="modal-content">\
+            <div class="close-btn" onclick="closeModal()">\'d7</div>\
+            <div id="detailContent"></div>\
+        </div>\
+    </div>\
+\
+    <div id="pubMarket" class="modal"><div class="modal-content"><div class="close-btn" onclick="closeModal()">\'d7</div><h3>\uc0\u21457 \u24067 \u20108 \u25163 \u21830 \u21697 </h3><input type="text" id="m_t" placeholder="\u21830 \u21697 \u21517 \u31216 "><input type="number" id="m_p" placeholder="\u20215 \u26684  (\'a5)"><input type="text" id="m_c" placeholder="\u32852 \u31995 \u24494 \u20449 \u21495 "><label>\u19978 \u20256 \u22270 \u29255 \u65306 </label><input type="file" multiple accept="image/*" onchange="handleImgs(this, 'pre_m', 'store_m')"><div class="preview-grid" id="pre_m"></div><div class="tip-box">\u55357 \u56481  \u25552 \u31034 \u65306 \u24314 \u35758 \u26368 \u21518 \u19968 \u24352 \u19978 \u20256 \u24744 \u30340 \u12304 \u25910 \u27454 \u30721 \u12305 \u65292 \u26041 \u20415 \u23545 \u26041 \u30452 \u25509 \u36141 \u20080 \u12290 </div><button class="btn-main" style="width:100%; margin-top:10px" onclick="submit('Market')">\u30830 \u35748 \u21457 \u24067 </button></div></div>\
+    <div id="pubCarpool" class="modal"><div class="modal-content"><div class="close-btn" onclick="closeModal()">\'d7</div><h3>\uc0\u21457 \u24067 \u25340 \u36710 \u34892 \u31243 </h3><input type="text" id="c_t" placeholder="\u20986 \u21457 \u22320  - \u30446 \u30340 \u22320 "><input type="text" id="c_time" placeholder="\u20986 \u21457 \u26102 \u38388 "><input type="text" id="c_c" placeholder="\u32852 \u31995 \u26041 \u24335 "><label>\u34892 \u31243 \u22270 \u65306 </label><input type="file" multiple accept="image/*" onchange="handleImgs(this, 'pre_c', 'store_c')"><div class="preview-grid" id="pre_c"></div><button class="btn-main" style="width:100%; margin-top:10px" onclick="submit('Carpool')">\u30830 \u35748 \u21457 \u24067 </button></div></div>\
+    <div id="pubJob" class="modal"><div class="modal-content"><div class="close-btn" onclick="closeModal()">\'d7</div><h3>\uc0\u21457 \u24067 \u20860 \u32844 \u25307 \u32856 </h3><input type="text" id="j_t" placeholder="\u23703 \u20301 \u21517 \u31216 "><input type="text" id="j_p" placeholder="\u34218 \u36164 "><textarea id="j_d" placeholder="\u35201 \u27714 " rows="4"></textarea><input type="text" id="j_c" placeholder="\u32852 \u31995 \u26041 \u24335 "><label>\u28023 \u25253 \u22270 \u65306 </label><input type="file" multiple accept="image/*" onchange="handleImgs(this, 'pre_j', 'store_j')"><div class="preview-grid" id="pre_j"></div><button class="btn-main" style="width:100%; margin-top:10px" onclick="submit('Job')">\u30830 \u35748 \u21457 \u24067 </button></div></div>\
+\
+    <script>\
+        const SUPABASE_URL = 'https://xhcqqnpzyafvjsxyndya.supabase.co';\
+        const SUPABASE_KEY = 'sb_publishable_gsBzkYayDH3Z3jbEENOLrA__a7tf2TA';\
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, \{\
+            auth: \{ persistSession: true, autoRefreshToken: true \}\
+        \});\
+\
+        let isLogin = false;\
+        let isAdmin = false; \
+        let globalData = \{ Market: [], Carpool: [], Job: [] \};\
+        let localFiles = \{ store_m: [], store_c: [], store_j: [] \};\
+        const PLACEHOLDER = 'https://via.placeholder.com/300x180?text=No+Image';\
+\
+        // \uc0\u22522 \u30784 \u21151 \u33021 \
+        async function getIP() \{ try \{ const r = await fetch('https://api.ipify.org?format=json'); const d = await r.json(); return d.ip; \} catch (e) \{ return null; \} \}\
+        function isIPInRange(ip) \{ if(!ip) return false; const p = ip.split('.').map(Number); return p[0] === 112 && p[1] === 253; \}\
+        \
+        async function openAuthModal() \{\
+            openModal('authModal');\
+            if (isLogin) return;\
+            const statusBox = document.getElementById('ipStatus');\
+            const emailBox = document.getElementById('emailBox');\
+            const userIP = await getIP();\
+            statusBox.className = "ip-tip";\
+            if (isIPInRange(userIP)) \{\
+                statusBox.innerText = `\uc0\u24403 \u21069 \u25509 \u20837 IP: $\{userIP\}\\n(\u26657 \u20869 \u32593 \u27573 \u65292 \u24050 \u33258 \u21160 \u25480 \u20449 )`;\
+                statusBox.classList.add('ip-success');\
+                emailBox.style.display = 'block';\
+            \} else \{\
+                statusBox.innerText = `\uc0\u55357 \u57003  \u25509 \u20837 \u21463 \u38480 \u65306 \u24403 \u21069 IP $\{userIP || '\u26410 \u30693 '\} \u19981 \u22312 \u26657 \u20869 \u12290 `;\
+                statusBox.classList.add('ip-fail');\
+                emailBox.style.display = 'none';\
+            \}\
+        \}\
+\
+        function adminLogin() \{\
+            if (document.getElementById('adminPwd').value === "051218") \{\
+                isAdmin = true;\
+                updateLoginState(true, "Administrator_Debug");\
+                closeModal();\
+            \} else \{ alert("\uc0\u35843 \u35797 \u30721 \u38169 \u35823 "); \}\
+        \}\
+\
+        function handleImgs(input, preId, key) \{\
+            Array.from(input.files).forEach(f => \{\
+                localFiles[key].push(f);\
+                const imgUrl = URL.createObjectURL(f);\
+                const div = document.createElement('div');\
+                div.className = 'preview-item';\
+                div.innerHTML = `<img src="$\{imgUrl\}"><div style="position:absolute;top:-5px;right:-5px;background:var(--danger);color:white;width:18px;height:18px;border-radius:50%;text-align:center;cursor:pointer;">\'d7</div>`;\
+                div.onclick = () => \{ div.remove(); localFiles[key] = localFiles[key].filter(file => file !== f); \};\
+                document.getElementById(preId).appendChild(div);\
+            \});\
+            input.value = '';\
+        \}\
+\
+        // \uc0\u30331 \u24405 \u29366 \u24577 \u31649 \u29702 \
+        async function checkSession() \{\
+            const \{ data: \{ session \} \} = await _supabase.auth.getSession();\
+            if (session) updateLoginState(true, session.user.email);\
+            _supabase.auth.onAuthStateChange((event, session) => \{\
+                if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session) \{ \
+                    updateLoginState(true, session.user.email); \
+                \}\
+                else if (event === 'SIGNED_OUT') \{ \
+                    updateLoginState(false, null); \
+                \}\
+            \});\
+        \}\
+\
+        function updateLoginState(loggedIn, email) \{\
+            isLogin = loggedIn;\
+            const btn = document.getElementById('loginBtn');\
+            btn.innerText = loggedIn ? "\uc0\u9989  \u24050 \u36830 \u25509 " : "\u24314 \u31435 \u20113 \u36830 \u25509 ";\
+            btn.style.background = loggedIn ? "#dcfce7" : "#eee";\
+            document.getElementById('loginFormArea').style.display = loggedIn ? 'none' : 'block';\
+            document.getElementById('userInfoArea').style.display = loggedIn ? 'block' : 'none';\
+            if(email) document.getElementById('displayUserEmail').innerText = email;\
+        \}\
+\
+        // \uc0\u26174 \u31034 \u35814 \u24773 \
+        function showDetail(type, index) \{\
+            if (!isLogin) \{ alert("\uc0\u55357 \u56592  \u35831 \u20808 \u24314 \u31435 \u20113 \u36830 \u25509 \u39564 \u35777 \u36523 \u20221 \u12290 "); openAuthModal(); return; \}\
+            \
+            const item = globalData[type][index];\
+            const content = document.getElementById('detailContent');\
+            const myPosts = JSON.parse(localStorage.getItem('my_posts') || '[]');\
+            const isOwner = myPosts.includes(item.id);\
+            const canDelete = isOwner || isAdmin; \
+\
+            const images = Array.isArray(item.images) ? item.images : [];\
+\
+            content.innerHTML = `\
+                <div class="detail-gallery">\
+                    $\{images.map(u => `<img src="$\{u\}" onclick="viewImage('$\{u\}')" onerror="this.src='$\{PLACEHOLDER\}'">`).join('')\}\
+                </div>\
+                <div style="padding:10px 0">\
+                    <h2 style="color:var(--primary)">$\{item.name || item.route || item.title\}</h2>\
+                    <div style="background:#f9fafb; padding:15px; border-radius:12px; margin:15px 0">\
+                        <p><b>\uc0\u55357 \u56561  \u32852 \u31995 \u26041 \u24335 \u65306 </b>$\{item.contact\}</p>\
+                        $\{item.price ? `<p><b>\uc0\u55357 \u56496  \u20215 \u26684 \u65306 </b><span class="price">\'a5$\{item.price\}</span></p>` : ''\}\
+                        $\{item.time ? `<p><b>\uc0\u9200  \u26102 \u38388 \u65306 </b>$\{item.time\}</p>` : ''\}\
+                        $\{item.pay ? `<p><b>\uc0\u55357 \u56462  \u24453 \u36935 \u65306 </b>$\{item.pay\}</p>` : ''\}\
+                    </div>\
+                    $\{item.desc ? `<p style="white-space:pre-wrap;">$\{item.desc\}</p>` : ''\}\
+                </div>\
+                $\{canDelete ? `<button class="del-btn" onclick="deletePost('$\{item.id\}', '$\{type\}')">\uc0\u55357 \u56785 \u65039  \u21024 \u38500 \u21457 \u24067  (\u20165 \u20316 \u32773 \u21487 \u35265 )</button>` : ''\}\
+            `;\
+            openModal('detailModal');\
+        \}\
+\
+        // \uc0\u21024 \u38500 \u36923 \u36753 \
+        async function deletePost(id, type) \{\
+            if (!confirm("\uc0\u30830 \u23450 \u35201 \u27704 \u20037 \u21024 \u38500 \u36825 \u26465 \u21457 \u24067 \u21527 \u65311 \u27492 \u25805 \u20316 \u19981 \u21487 \u25764 \u38144 \u12290 ")) return;\
+            try \{\
+                const \{ data: item \} = await _supabase.from(type).select('images').eq('id', id).single();\
+                if (item && item.images && item.images.length > 0) \{\
+                    const paths = item.images.map(url => \{\
+                        const parts = url.split('/storage/v1/object/public/images/');\
+                        return parts.length > 1 ? parts[1] : null;\
+                    \}).filter(p => p !== null);\
+                    if (paths.length > 0) await _supabase.storage.from('images').remove(paths);\
+                \}\
+                const \{ error \} = await _supabase.from(type).delete().eq('id', id);\
+                if (error) throw error;\
+                let myPosts = JSON.parse(localStorage.getItem('my_posts') || '[]');\
+                myPosts = myPosts.filter(pId => String(pId) !== String(id));\
+                localStorage.setItem('my_posts', JSON.stringify(myPosts));\
+                alert("\uc0\u21024 \u38500 \u25104 \u21151 \u65281 ");\
+                closeModal();\
+                load();\
+            \} catch (e) \{ alert("\uc0\u21024 \u38500 \u22833 \u36133 : " + e.message); \}\
+        \}\
+\
+        // \uc0\u21457 \u24067 \u36923 \u36753 \
+        async function submit(type) \{\
+            if(!isLogin) return alert("\uc0\u35831 \u20808 \u39564 \u35777 \u36523 \u20221 \u65281 ");\
+            const btn = event.target;\
+            const originalText = btn.innerText;\
+            btn.innerText = "\uc0\u27491 \u22312 \u21457 \u24067 ..."; btn.disabled = true;\
+\
+            try \{\
+                let key = type === 'Market' ? 'store_m' : (type === 'Carpool' ? 'store_c' : 'store_j');\
+                const imgUrls = [];\
+                for(let f of localFiles[key]) \{\
+                    const fname = `public/$\{Date.now()\}_$\{f.name.replace(/[^\\x00-\\x7F]/g, "")\}`;\
+                    await _supabase.storage.from('images').upload(fname, f);\
+                    imgUrls.push(_supabase.storage.from('images').getPublicUrl(fname).data.publicUrl);\
+                \}\
+\
+                const payload = \{ images: imgUrls, contact: document.getElementById(type[0].toLowerCase()+'_c').value \};\
+                if(type === 'Market') \{ payload.name = document.getElementById('m_t').value; payload.price = document.getElementById('m_p').value; \}\
+                else if(type === 'Carpool') \{ payload.route = document.getElementById('c_t').value; payload.time = document.getElementById('c_time').value; \}\
+                else if(type === 'Job') \{ payload.title = document.getElementById('j_t').value; payload.pay = document.getElementById('j_p').value; payload.desc = document.getElementById('j_d').value; \}\
+\
+                const \{ data, error \} = await _supabase.from(type).insert([payload]).select();\
+                if(error) throw error;\
+\
+                const myPosts = JSON.parse(localStorage.getItem('my_posts') || '[]');\
+                myPosts.push(data[0].id);\
+                localStorage.setItem('my_posts', JSON.stringify(myPosts));\
+\
+                alert("\uc0\u21457 \u24067 \u25104 \u21151 \u65281 ");\
+                closeModal();\
+                load(); // \uc0\u20462 \u25913 \u65306 \u19981 \u20877 \u21047 \u26032 \u39029 \u38754 \u65292 \u38450 \u27490 \u30331 \u24405 \u24577 \u25238 \u21160 \
+                btn.disabled = false; btn.innerText = originalText;\
+                // \uc0\u28165 \u29702 \u36755 \u20837 \u26694 \
+                document.querySelectorAll('.modal-content input, .modal-content textarea').forEach(i => i.value = '');\
+                document.querySelectorAll('.preview-grid').forEach(g => g.innerHTML = '');\
+                localFiles = \{ store_m: [], store_c: [], store_j: [] \};\
+            \} catch (e) \{ \
+                alert("\uc0\u21457 \u24067 \u22833 \u36133 : " + e.message); \
+                btn.disabled = false; btn.innerText = originalText; \
+            \}\
+        \}\
+\
+        // \uc0\u25968 \u25454 \u21152 \u36733 \u19982 \u28210 \u26579 \
+        async function load() \{\
+            const \{ data: m \} = await _supabase.from('Market').select('*').order('created_at', \{ascending:false\});\
+            const \{ data: c \} = await _supabase.from('Carpool').select('*').order('created_at', \{ascending:false\});\
+            const \{ data: j \} = await _supabase.from('Job').select('*').order('created_at', \{ascending:false\});\
+            globalData = \{ Market: m||[], Carpool: c||[], Job: j||[] \};\
+            render('marketList', globalData.Market, 'Market');\
+            render('carpoolList', globalData.Carpool, 'Carpool');\
+            render('jobsList', globalData.Job, 'Job');\
+        \}\
+\
+        function render(id, list, type) \{\
+            const container = document.getElementById(id);\
+            container.innerHTML = list.map((item, index) => `\
+                <div class="card" onclick="showDetail('$\{type\}', $\{index\})">\
+                    <img src="$\{(item.images && item.images[0]) || PLACEHOLDER\}" class="card-img" onerror="this.src='$\{PLACEHOLDER\}'">\
+                    <div class="card-body">\
+                        $\{type==='Market' ? `<div class="price">\'a5$\{item.price\}</div><h4>$\{item.name\}</h4>` : ''\}\
+                        $\{type==='Carpool' ? `<h4>$\{item.route\}</h4><p>\uc0\u9200  $\{item.time\}</p>` : ''\}\
+                        $\{type==='Job' ? `<div style="color:var(--secondary);font-weight:bold">$\{item.pay\}</div><h4>$\{item.title\}</h4>` : ''\}\
+                    </div>\
+                </div>\
+            `).join('');\
+        \}\
+\
+        // \uc0\u30331 \u24405 \u36923 \u36753 \
+        async function handleEmailLogin() \{\
+            const email = document.getElementById('emailInput').value.trim();\
+            if (!email.includes('@')) return alert("\uc0\u26684 \u24335 \u19981 \u27491 \u30830 ");\
+            const \{ error \} = await _supabase.auth.signInWithOtp(\{ email \});\
+            if (error) alert(error.message); else \{ document.getElementById('verifyArea').style.display = 'block'; alert("\uc0\u39564 \u35777 \u30721 \u24050 \u21457 \u36865 \u65292 \u35831 \u26597 \u25910 \u37038 \u31665 \u65281 "); \}\
+        \}\
+        async function handleVerifyCode() \{\
+            const email = document.getElementById('emailInput').value.trim();\
+            const token = document.getElementById('codeInput').value.trim();\
+            const \{ error \} = await _supabase.auth.verifyOtp(\{ email, token, type: 'email' \});\
+            if (error) alert("\uc0\u39564 \u35777 \u30721 \u38169 \u35823 \u25110 \u24050 \u36807 \u26399 : " + error.message); else \{ closeModal(); \}\
+        \}\
+        async function handleLogout() \{ if(confirm("\uc0\u30830 \u23450 \u36864 \u20986 \u30331 \u24405 \u21527 \u65311 ")) \{ isAdmin = false; await _supabase.auth.signOut(); location.reload(); \} \}\
+        \
+        function handleSearch() \{\
+            const keyword = document.getElementById('searchInput').value.toLowerCase();\
+            const tab = document.querySelector('.nav-link.active').id.split('-')[1];\
+            const type = tab === 'market' ? 'Market' : (tab === 'carpool' ? 'Carpool' : 'Job');\
+            const filtered = globalData[type].filter(i => (i.name||i.route||i.title||"").toLowerCase().includes(keyword));\
+            render(tab + 'List', filtered, type);\
+        \}\
+        function viewImage(url) \{ document.getElementById('viewedImg').src = url; document.getElementById('imgViewer').style.display = 'flex'; \}\
+        function switchSection(id) \{\
+            document.querySelectorAll('.content-section, .nav-link').forEach(el => el.classList.remove('active'));\
+            document.getElementById(id + 'Section').classList.add('active');\
+            document.getElementById('nav-' + id).classList.add('active');\
+        \}\
+        function openModal(id) \{ document.getElementById(id).classList.add('open'); \}\
+        function closeModal() \{ document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); \}\
+        window.onload = async () => \{ await checkSession(); await load(); \};\
+    </script>\
+</body>\
+</html>}
